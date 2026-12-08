@@ -88,7 +88,19 @@ def _try_parse_obfuscated_ip(hostname: str) -> Optional[str]:
                 return str(ipaddress.IPv4Address(val))
         except ValueError:
             return None
-    # Dotted octal/hex/shorthand IPv4 (inet_aton semantics)
+    # Dotted octal/hex/shorthand IPv4 (handles 0x7f.0.0.1 across all platforms)
+    parts = host.split(".")
+    if 1 <= len(parts) <= 4 and any(p.startswith(("0x", "0X")) or (len(p) > 1 and p.startswith("0")) for p in parts):
+        try:
+            vals = [int(p, 16 if p.startswith(("0x", "0X")) else 8 if len(p) > 1 and p.startswith("0") else 10) for p in parts]
+            if len(vals) == 4 and all(0 <= v <= 255 for v in vals):
+                return ".".join(str(v) for v in vals)
+            if len(vals) == 2 and 0 <= vals[0] <= 255 and 0 <= vals[1] <= 0xFFFFFF:
+                return str(ipaddress.IPv4Address((vals[0] << 24) | vals[1]))
+            if len(vals) == 3 and 0 <= vals[0] <= 255 and 0 <= vals[1] <= 255 and 0 <= vals[2] <= 0xFFFF:
+                return str(ipaddress.IPv4Address((vals[0] << 24) | (vals[1] << 16) | vals[2]))
+        except ValueError:
+            pass
     try:
         packed = socket.inet_aton(host)
         return str(ipaddress.IPv4Address(packed))
