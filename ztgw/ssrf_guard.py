@@ -69,7 +69,7 @@ def _is_disallowed_ip(ip_str: str) -> Optional[str]:
 
 
 def _try_parse_obfuscated_ip(hostname: str) -> Optional[str]:
-    """Detect decimal, hex (0x7f000001), or octal IPv4 literals."""
+    """Detect decimal, hex (0x7f000001), dotted octal/hex (0177.0.0.1), or shorthand (127.1) IPv4 literals."""
     host = hostname.strip()
     if not host:
         return None
@@ -88,7 +88,12 @@ def _try_parse_obfuscated_ip(hostname: str) -> Optional[str]:
                 return str(ipaddress.IPv4Address(val))
         except ValueError:
             return None
-    return None
+    # Dotted octal/hex/shorthand IPv4 (inet_aton semantics)
+    try:
+        packed = socket.inet_aton(host)
+        return str(ipaddress.IPv4Address(packed))
+    except OSError:
+        return None
 
 
 def _default_resolver(hostname: str, port: int) -> List[str]:
