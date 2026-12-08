@@ -36,6 +36,10 @@ def test_allows_valid_https_public_url():
         "https://metadata.google.internal/computeMetadata/v1/",
         "https://0x7f000001/",
         "https://2130706433/",
+        "https://0177.0.0.1/",
+        "https://0x7f.0.0.1/",
+        "https://127.1/",
+        "https://0177.1/",
     ],
 )
 def test_blocks_ssrf_schemes_internal_ips_and_bypasses(bad_url):
