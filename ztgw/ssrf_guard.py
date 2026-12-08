@@ -80,7 +80,7 @@ def _try_parse_obfuscated_ip(hostname: str) -> Optional[str]:
             if 0 <= val <= 0xFFFFFFFF:
                 return str(ipaddress.IPv4Address(val))
         except ValueError:
-            return None
+            pass
     if host.isdigit():
         try:
             val = int(host, 10)
